@@ -33,7 +33,8 @@ var defaultLogoPNG []byte
 
 // Default public CDN URLs.
 const (
-	cdnScalarJS     = "https://unpkg.com/@scalar/api-reference@1.44.20/dist/browser/standalone.js"
+	// 1.87+ includes viewport lazy rendering for large OpenAPI docs.
+	cdnScalarJS = "https://unpkg.com/@scalar/api-reference@1.87.0/dist/browser/standalone.js"
 	cdnSwaggerJS    = "https://unpkg.com/swagger-ui-dist@5.18.2/swagger-ui-bundle.js"
 	cdnSwaggerCSS   = "https://unpkg.com/swagger-ui-dist@5.18.2/swagger-ui.css"
 	cdnRedocJS      = "https://cdn.jsdelivr.net/npm/redoc@2.1.5/bundles/redoc.standalone.js"
@@ -320,20 +321,85 @@ func (u *uiRenderer) scalarHTML(ref, title string) string {
 	cfg := u.scalarConfig()
 	cfgBytes, _ := json.Marshal(cfg)
 	cfgJSON := string(cfgBytes)
-	return `    <script id="api-reference" data-url="` + ref + `" data-configuration="` + html.EscapeString(cfgJSON) + `"></script>
-    <script src="` + u.assets.scalarJS + `" crossorigin></script>`
+	jsURL := strconv.Quote(u.assets.scalarJS)
+	specURL := strconv.Quote(ref)
+	// Progressive boot: paint skeleton first, idle-defer Scalar CDN load,
+	// then createApiReference so large specs don't block first paint.
+	return `    <div id="apidocs-scalar-root" class="apidocs-scalar-shell">
+      <div id="apidocs-scalar-skeleton" class="apidocs-scalar-skeleton" aria-busy="true" aria-live="polite">
+        <div class="apidocs-scalar-skeleton-sidebar">
+          <div class="apidocs-scalar-skeleton-bar"></div>
+          <div class="apidocs-scalar-skeleton-bar short"></div>
+          <div class="apidocs-scalar-skeleton-bar"></div>
+          <div class="apidocs-scalar-skeleton-bar mid"></div>
+          <div class="apidocs-scalar-skeleton-bar short"></div>
+        </div>
+        <div class="apidocs-scalar-skeleton-main">
+          <div class="apidocs-scalar-skeleton-bar wide"></div>
+          <div class="apidocs-scalar-skeleton-bar"></div>
+          <div class="apidocs-scalar-skeleton-bar mid"></div>
+          <p class="apidocs-scalar-skeleton-hint">正在加载接口文档…</p>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var cfg = ` + cfgJSON + `;
+        cfg.url = ` + specURL + `;
+        function mount() {
+          var s = document.createElement('script');
+          s.src = ` + jsURL + `;
+          s.crossOrigin = 'anonymous';
+          s.async = true;
+          s.onload = function () {
+            var sk = document.getElementById('apidocs-scalar-skeleton');
+            if (sk) sk.remove();
+            var api = window.Scalar;
+            if (api && typeof api.createApiReference === 'function') {
+              api.createApiReference('#apidocs-scalar-root', cfg);
+              return;
+            }
+            // Fallback for older standalone builds that auto-boot from a script tag.
+            var tag = document.createElement('script');
+            tag.id = 'api-reference';
+            tag.setAttribute('data-url', cfg.url);
+            tag.setAttribute('data-configuration', JSON.stringify(cfg));
+            document.getElementById('apidocs-scalar-root').appendChild(tag);
+          };
+          s.onerror = function () {
+            var sk = document.getElementById('apidocs-scalar-skeleton');
+            if (sk) {
+              sk.setAttribute('aria-busy', 'false');
+              sk.innerHTML = '<p class="apidocs-scalar-skeleton-hint">文档脚本加载失败，请刷新重试</p>';
+            }
+          };
+          document.body.appendChild(s);
+        }
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(function () { mount(); }, { timeout: 800 });
+        } else {
+          setTimeout(mount, 0);
+        }
+      })();
+    </script>`
 }
 
 func (u *uiRenderer) scalarConfig() map[string]any {
 	cfg := map[string]any{
-		"theme":              "default",
-		"layout":             "modern",
-		"darkMode":           u.opts.DarkMode,
-		"forceDarkModeState": darkModeStr(u.opts.DarkMode),
-		"hideModels":         false,
-		"hideDownloadButton": true,
-		"persistAuth":        true,
-		"showSidebar":        true,
+		"theme":               "default",
+		"layout":              "modern",
+		"darkMode":            u.opts.DarkMode,
+		"forceDarkModeState":  darkModeStr(u.opts.DarkMode),
+		"hideModels":          false,
+		"hideDownloadButton":  true,
+		"persistAuth":         true,
+		"showSidebar":         true,
+		// Keep tags collapsed — expanding everything tanks large specs.
+		"defaultOpenFirstTag": false,
+		"defaultOpenAllTags":  false,
+		"expandAllResponses":  false,
+		"expandAllModelSections": false,
+		"expandAllSchemaProperties": false,
 		"metaData": map[string]any{
 			"title": u.opts.Title + " · API",
 		},

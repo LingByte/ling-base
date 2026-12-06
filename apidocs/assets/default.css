@@ -111,6 +111,63 @@
   overflow: auto;
 }
 
+/* Progressive Scalar boot skeleton (large OpenAPI first paint) */
+.apidocs-scalar-shell {
+  min-height: 100%;
+}
+
+.apidocs-scalar-skeleton {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) 1fr;
+  gap: 24px;
+  padding: 24px;
+  min-height: calc(100vh - var(--apidocs-topbar-h));
+}
+
+.apidocs-scalar-skeleton-sidebar,
+.apidocs-scalar-skeleton-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.apidocs-scalar-skeleton-bar {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--apidocs-border) 0%,
+    color-mix(in srgb, var(--apidocs-border) 40%, var(--apidocs-bg)) 50%,
+    var(--apidocs-border) 100%
+  );
+  background-size: 200% 100%;
+  animation: apidocs-shimmer 1.2s ease-in-out infinite;
+}
+
+.apidocs-scalar-skeleton-bar.short { width: 42%; }
+.apidocs-scalar-skeleton-bar.mid { width: 68%; }
+.apidocs-scalar-skeleton-bar.wide { width: 88%; height: 18px; }
+
+.apidocs-scalar-skeleton-hint {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--apidocs-muted);
+}
+
+@keyframes apidocs-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+@media (max-width: 768px) {
+  .apidocs-scalar-skeleton {
+    grid-template-columns: 1fr;
+  }
+  .apidocs-scalar-skeleton-sidebar {
+    display: none;
+  }
+}
+
 /* Scalar fills .apidocs-main automatically */
 /* Swagger UI needs full height */
 #swagger-ui {
