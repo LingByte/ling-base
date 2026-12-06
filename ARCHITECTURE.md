@@ -19,6 +19,7 @@ ling-base/
 │   ├── censor/      # 内容审核（3 个 provider）
 │   └── ocr/         # OCR（6 个 provider）
 ├── bootstrap/       # 应用生命周期框架
+├── media/           # 实时媒体管线（会话 / 编解码 / 降噪 / AEC）
 ├── lingcli/         # 项目脚手架 CLI
 ├── apidocs/         # OpenAPI / Huma 文档挂载
 ├── toolkits/        # 专项领域工具库
@@ -56,7 +57,7 @@ relay/
 │   ├── ...              # 更多 provider
 │   └── channel.go       # Adaptor 接口定义
 ├── task/                # 异步任务 provider（视频/音乐生成）
-├── relaykit/            # 协议层 DTO 和格式转换
+├── relaykit/            # 协议层 DTO/转换（relay 模块内子包，非独立 go.mod）
 │   ├── dto/             # 请求/响应数据结构
 │   ├── types/           # 类型定义和错误码
 │   └── relayconvert/    # 格式转换（OpenAI ↔ Claude ↔ Gemini）
