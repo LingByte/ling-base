@@ -129,8 +129,6 @@ use (
 	./common/search
 	./common/search/bleve
 	./common/search/elasticsearch
-	./common/shutdown
-	./common/signature
 	./common/snapshot
 	./common/ssh
 	./common/stats
@@ -162,6 +160,7 @@ use (
 	./providers/censor/aliyun
 	./providers/censor/qcloud
 	./providers/censor/qiniu
+	./providers/clickhouse
 	./providers/ocr
 	./providers/ocr/aliyun
 	./providers/ocr/aws
