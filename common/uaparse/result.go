@@ -101,3 +101,46 @@ func (r Result) String() string {
 	}
 	return strings.Join(parts, " ")
 }
+
+// DisplayName returns a compact UI label such as "Chrome · Windows".
+// Empty UA / empty parse falls back to "Unknown device" or a truncated raw UA.
+func (r Result) DisplayName() string {
+	ua := strings.TrimSpace(r.UA)
+	browser := strings.TrimSpace(r.Browser.Name)
+	osName := strings.TrimSpace(r.OS.Name)
+	if browser != "" && osName != "" {
+		return browser + " · " + osName
+	}
+	if browser != "" {
+		return browser
+	}
+	if osName != "" {
+		return osName
+	}
+	if ua == "" {
+		return "Unknown device"
+	}
+	if len(ua) > 48 {
+		return ua[:48] + "…"
+	}
+	return ua
+}
+
+// DeviceClass returns mobile/desktop/tablet for analytics. Unknown/bot/other
+// types map to desktop for backward-compatible session bucketing.
+func (r Result) DeviceClass() DeviceType {
+	switch r.Device.Type {
+	case DeviceMobile, DeviceTablet, DeviceDesktop:
+		return r.Device.Type
+	default:
+		return DeviceDesktop
+	}
+}
+
+// LoginLimitClass maps tablet onto mobile for concurrent-login quotas.
+func (r Result) LoginLimitClass() DeviceType {
+	if r.DeviceClass() == DeviceTablet {
+		return DeviceMobile
+	}
+	return r.DeviceClass()
+}
