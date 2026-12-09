@@ -31,7 +31,7 @@ func main() {
     // Initialize the global manager with defaults.
     captcha.InitGlobalManager(captcha.DefaultConfig())
 
-    // Generate a random challenge (picks one of the six types).
+    // Generate a random challenge (login pool: image / math / slider / click).
     result, err := captcha.EnsureGlobalManager().GenerateRandom()
     if err != nil {
         panic(err)

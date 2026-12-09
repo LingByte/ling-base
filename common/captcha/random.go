@@ -6,8 +6,10 @@ import (
 )
 
 // LoginCaptchaTypes are the kinds randomly issued for auth flows.
-// Slider, click, jigsaw, and rotate are excluded: poor UX on mobile and low-quality visuals.
-var LoginCaptchaTypes = []Type{TypeImage, TypeMath}
+// Matches the four challenge UIs shipped in frontend/ and web/:
+// image, math, slider, and click. Jigsaw / rotate stay available via
+// explicit Generate(type) but are not in the login random pool.
+var LoginCaptchaTypes = []Type{TypeImage, TypeMath, TypeSlider, TypeClick}
 
 // RandomType picks one captcha kind uniformly at random.
 func RandomType() Type {
