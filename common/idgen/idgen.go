@@ -11,7 +11,7 @@
 //
 // # Quick start
 //
-//	// Snowflake (distributed, needs MACHINE_ID env)
+//	// Snowflake (distributed, needs MACHINE_ID or SERVER_MACHINE_ID env)
 //	id := idgen.SnowflakeNext()        // int64
 //	uid := idgen.SnowflakeNextUint()  // uint (sign-bit cleared)
 //
@@ -78,8 +78,9 @@ func init() {
 	defaultSnowflake, _ = NewSnowflake()
 }
 
-// NewSnowflake creates a snowflake generator using the MACHINE_ID env var
-// (defaults to 1 when unset or invalid). Machine ID must be in [0, 1023].
+// NewSnowflake creates a snowflake generator using MACHINE_ID, falling back to
+// SERVER_MACHINE_ID (defaults to 1 when unset or invalid). Machine ID must be
+// in [0, 1023].
 func NewSnowflake() (*Snowflake, error) {
 	id := getMachineID()
 	if id < 0 || id > maxMachineID {
@@ -153,12 +154,14 @@ func currentMicro() int64 {
 }
 
 func getMachineID() int64 {
-	val := os.Getenv("MACHINE_ID")
-	id, err := strconv.ParseInt(val, 10, 64)
-	if err != nil {
-		return 1
+	for _, key := range []string{"MACHINE_ID", "SERVER_MACHINE_ID"} {
+		val := os.Getenv(key)
+		id, err := strconv.ParseInt(val, 10, 64)
+		if err == nil {
+			return id
+		}
 	}
-	return id
+	return 1
 }
 
 // ============================================================
