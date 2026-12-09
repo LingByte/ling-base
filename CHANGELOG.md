@@ -10,7 +10,15 @@ the module path, e.g. `[common/stats]`, `[cache/redis]`, `[scheduler]`.
 
 ## [Unreleased]
 
+### Added
+- `common/config` — `FlattenYAMLFile` / `Bootstrap` / `BootstrapFileConfig` / `ExportUnsetToEnviron`：YAML 扁平化为 UPPER_SNAKE 并注入进程环境，供 GetEnv 风格启动（LingEchoX 等）复用
+- `common.DBLongText` — 跨 MySQL/Postgres/SQLite 的 GORM 大文本列类型
+- `common.QuoteIdent` / `ColEq` / `ColLike` / `QualCol` — 方言安全的 SQL 标识符引用
+- `common` 分页：`NormalizePage` / `NormalizePageParams` / `FindPage` / `FindPageQuery` / `PagePayload`
+- `common/uaparse.Result` — `DisplayName` / `DeviceClass` / `LoginLimitClass` 设备会话展示与限流分类
+
 ### Removed
+- `common/shutdown`、`common/signature` — 仓库内无外部引用，已删除（优雅关闭见 `bootstrap.ShutdownManager`；签名请用 `common/hash` / `common/crypto`）
 - `common/webhook`、`common/rbac`（含 gin）、`common/antispam`、`common/alerting`、`common/abtest`、`common/sse`、`common/extension`、`common/consistent`、`common/grpc`、`common/probe`（已并入 `common/netutil`）、`common/registry`、`common/tree`（含各 store）— 仓库内无外部引用，已下线并删除对应 tag
 - `common/timeutil` — 能力并入根包 `common`（`time_helpers.go`）
 - `common/snowflake.go` — 删除薄包装；请直接使用 `common/idgen`
@@ -29,6 +37,7 @@ the module path, e.g. `[common/stats]`, `[cache/redis]`, `[scheduler]`.
 - lingcli 发布二进制递归嵌入库源码和外部依赖版本，覆盖迁移后的存储与语音模块，与本地 full 模式保持一致。
 
 ### Added
+- `providers/clickhouse` — 基于官方 clickhouse-go/v2：Config 外传、批量/列式/结构体写入、异步插入、命名参数、QueryFormat/InsertFormat、schema 辅助、DSN/`database/sql` 等（未配置时由业务回退主库）
 - CI/CD pipeline (`.github/workflows/ci.yml`) — fmt + vet + build + test + coverage + lint + govulncheck
 - Release pipeline (`.github/workflows/release.yml`) — tag-triggered GitHub Release
 - `.golangci.yml` — 统一代码质量门禁（errcheck, staticcheck, revive, bodyclose, ...）
@@ -76,7 +85,7 @@ the module path, e.g. `[common/stats]`, `[cache/redis]`, `[scheduler]`.
 #### Changed
 - `common/archive` — 内部实现收敛，委托到规范模块
 - `common/curlutil` — 内部实现收敛
-- `common/hash` — 作为哈希/HMAC 规范模块，被 crypto/signature/sms 引用
+- `common/hash` — 作为哈希/HMAC 规范模块，被 crypto/sms 引用
 - `common/idgen` — `RandomShortID` 改用 `random.StringWithCharset`（避免模偏差）→ v0.2.1
 - `common/middleware` — 内部实现收敛
 - `common/notification/httpclient` — HTTP 客户端统一（首次发版 v0.1.0）

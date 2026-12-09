@@ -91,7 +91,6 @@ ling-base/
 │  ├─ markdown/              # Markdown→HTML 渲染（goldmark，GFM/emoji/高亮/TOC）
 │  ├─ export/                # 数据导出（Excel/CSV/JSON/Markdown）
 │  ├─ diff/                  # 文本 diff（Myers 算法，unified/HTML 格式）
-│  ├─ signature/             # 请求签名（HMAC/RSA，API 签名验证）
 │  ├─ oauth2/                # OAuth2 客户端（Google/GitHub/微信/钉钉/飞书）
 │  ├─ featureflag/           # 功能开关（灰度发布，百分比/白名单/黑名单）
 │  ├─ auditlog/              # 审计日志（结构化，Storage 接口，不可篡改）
@@ -135,7 +134,8 @@ ling-base/
 ├─ providers/                # 第三方服务对接
 │  ├─ voice/                 # 语音处理库（ASR / TTS / Realtime / VAD / 声纹 / 克隆）
 │  ├─ ocr/                   # OCR（aws / google / aliyun / baidu / azure / qcloud）
-│  └─ censor/                # 内容审核（aliyun / qcloud / qiniu）
+│  ├─ censor/                # 内容审核（aliyun / qcloud / qiniu）
+│  └─ clickhouse/            # ClickHouse HTTP 客户端（分析库可选接入）
 │
 ├─ bootstrap/                # 应用启动框架（生命周期管理 + banner）
 ├─ version/                  # 版本信息
@@ -220,7 +220,7 @@ go get github.com/LingByte/ling-base/common/oauth2
 go get github.com/LingByte/ling-base/common/featureflag
 
 # 请求签名（HMAC/RSA）
-go get github.com/LingByte/ling-base/common/signature
+go get github.com/LingByte/ling-base/providers/clickhouse
 
 # Webhook 发送（签名+重试）
 
@@ -604,7 +604,7 @@ APP_SERVER_PORT=9090 APP_DATABASE_DRIVER=mysql APP_DATABASE_DSN="user:pass@tcp(h
 - [common/export/README.md](common/export/README.md)
 - [common/oauth2/README.md](common/oauth2/README.md)
 - [common/featureflag/README.md](common/featureflag/README.md)
-- [common/signature/README.md](common/signature/README.md)
+- [providers/clickhouse/README.md](providers/clickhouse/README.md)
 - [common/auditlog/README.md](common/auditlog/README.md)
 - [common/backup/README.md](common/backup/README.md)
 - [common/diff/README.md](common/diff/README.md)
